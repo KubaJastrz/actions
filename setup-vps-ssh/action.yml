@@ -1,5 +1,5 @@
 name: Setup VPS SSH
-description: Load VPS secrets from 1Password and configure SSH agent
+description: Load VPS secrets from 1Password, configure SSH agent, and clean up on job end
 
 inputs:
   op-vps-host:
@@ -30,9 +30,9 @@ runs:
         SSH_PRIVATE_KEY: ${{ inputs.op-ssh-private-key }}
 
     - name: SSH agent
-      uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
-      with:
-        ssh-private-key: ${{ env.SSH_PRIVATE_KEY }}
+      uses: ${{ github.action_path }}/ssh-agent-action
+      env:
+        SSH_PRIVATE_KEY: ${{ env.SSH_PRIVATE_KEY }}
 
     - name: Known hosts
       shell: bash

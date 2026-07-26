@@ -1,0 +1,8 @@
+name: SSH agent with cleanup
+description: Start ssh-agent and clean up on job end
+
+runs:
+  using: node20
+  main: main.js
+  post: cleanup.js
+  post-if: always()
