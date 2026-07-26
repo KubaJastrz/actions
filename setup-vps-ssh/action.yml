@@ -1,0 +1,43 @@
+name: Setup VPS SSH
+description: Load VPS secrets from 1Password and configure SSH agent
+
+inputs:
+  op-vps-host:
+    description: 1Password reference for VPS host
+    required: true
+  op-vps-user:
+    description: 1Password reference for VPS SSH user
+    required: true
+  op-vps-port:
+    description: 1Password reference for VPS SSH port
+    required: true
+  op-ssh-private-key:
+    description: 1Password reference for deploy SSH private key
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Load secrets
+      uses: 1password/load-secrets-action@v4
+      with:
+        export-env: true
+      env:
+        OP_SERVICE_ACCOUNT_TOKEN: ${{ env.OP_SERVICE_ACCOUNT_TOKEN }}
+        VPS_HOST: ${{ inputs.op-vps-host }}
+        VPS_USER: ${{ inputs.op-vps-user }}
+        VPS_PORT: ${{ inputs.op-vps-port }}
+        SSH_PRIVATE_KEY: ${{ inputs.op-ssh-private-key }}
+
+    - name: SSH agent
+      uses: webfactory/ssh-agent@v0.9.0
+      with:
+        ssh-private-key: ${{ env.SSH_PRIVATE_KEY }}
+
+    - name: Known hosts
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p ~/.ssh
+        chmod 700 ~/.ssh
+        ssh-keyscan -p "${VPS_PORT}" -H "${VPS_HOST}" >>~/.ssh/known_hosts

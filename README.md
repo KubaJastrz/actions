@@ -1,1 +1,38 @@
 # actions
+
+Reusable GitHub Actions for KubaJastrz projects.
+
+## Actions
+
+| Action | Description |
+|--------|-------------|
+| [`login-ghcr`](login-ghcr) | Log in to GitHub Container Registry |
+| [`setup-vps-ssh`](setup-vps-ssh) | Load VPS secrets from 1Password and configure SSH |
+| [`deploy-preflight`](deploy-preflight) | Turbo affected check + deploy infra path filter |
+
+## Usage
+
+Reference by tag from any workflow in the org:
+
+```yaml
+- uses: kubajastrz/actions/login-ghcr@v1
+
+- uses: kubajastrz/actions/setup-vps-ssh@v1
+  env:
+    OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+  with:
+    op-vps-host: op://vault/item/host
+    op-vps-user: op://vault/item/user
+    op-vps-port: op://vault/item/port
+    op-ssh-private-key: op://vault/item/private key?ssh-format=openssh
+
+- uses: kubajastrz/actions/deploy-preflight@v1
+  id: check
+  with:
+    packages: server web
+    path-filters: |
+      workflows:
+        - '.github/workflows/**'
+        - 'apps/*/Dockerfile'
+        - 'deploy/**'
+```

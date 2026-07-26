@@ -1,0 +1,43 @@
+name: Deploy preflight
+description: Check whether affected packages changed and deployment should run
+
+inputs:
+  path-filters:
+    description: YAML filters for dorny/paths-filter
+    required: true
+  packages:
+    description: Space-separated turbo package names to check
+    required: true
+  turbo-version:
+    description: Turbo version to install
+    default: "2.10.5"
+
+outputs:
+  should-deploy:
+    description: Whether validate/build/deploy should run
+    value: ${{ steps.preflight.outputs.should-deploy }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check paths
+      uses: dorny/paths-filter@v4
+      id: filter
+      with:
+        filters: ${{ inputs.path-filters }}
+
+    - name: Install turbo
+      shell: bash
+      env:
+        TURBO_VERSION: ${{ inputs.turbo-version }}
+      run: bash "${{ github.action_path }}/install-turbo.sh"
+
+    - name: Check affected packages
+      id: preflight
+      shell: bash
+      env:
+        TURBO_BASE: ${{ github.event.before }}
+        FORCE_DEPLOY: ${{ contains(github.event.head_commit.message, '[deploy]') }}
+        WORKFLOWS_CHANGED: ${{ steps.filter.outputs.workflows }}
+        PACKAGES: ${{ inputs.packages }}
+      run: bash "${{ github.action_path }}/preflight.sh"
