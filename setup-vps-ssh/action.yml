@@ -30,7 +30,8 @@ runs:
         SSH_PRIVATE_KEY: ${{ inputs.op-ssh-private-key }}
 
     - name: SSH agent
-      uses: ${{ github.action_path }}/ssh-agent-action
+      # Replace with $/setup-vps-ssh/ssh-agent-action once 2.336.0 runner is released
+      uses: kubajastrz/actions/setup-vps-ssh/ssh-agent-action@v1
       env:
         SSH_PRIVATE_KEY: ${{ env.SSH_PRIVATE_KEY }}
 
