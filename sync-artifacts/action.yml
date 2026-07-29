@@ -1,5 +1,5 @@
-name: Sync stack
-description: Render stack.yml with GIT_SHA and rsync deploy files to the VPS
+name: Sync artifacts
+description: Render stack.yml with GIT_SHA and rsync deploy artifacts to the VPS
 
 inputs:
   deploy-directory:
@@ -14,7 +14,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Sync stack
+    - name: Sync artifacts
       shell: bash
       env:
         DEPLOY_DIR: ${{ inputs.deploy-directory }}
