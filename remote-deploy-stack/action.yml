@@ -1,4 +1,4 @@
-name: Remote deploy
+name: Remote deploy stack
 description: SSH to VPS and run vps-install-site + vps-stack-deploy
 
 runs:
