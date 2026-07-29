@@ -1,0 +1,25 @@
+name: Sync stack
+description: Render stack.yml with GIT_SHA and rsync deploy files to the VPS
+
+inputs:
+  deploy-directory:
+    description: Local path to the deploy directory (must contain stack.yml, site.caddy, .env)
+    required: false
+    default: deploy
+  git-sha:
+    description: Git commit SHA to substitute into stack.yml
+    required: false
+    default: ${{ github.sha }}
+
+runs:
+  using: composite
+  steps:
+    - name: Sync stack
+      shell: bash
+      env:
+        DEPLOY_DIR: ${{ inputs.deploy-directory }}
+        GIT_SHA: ${{ inputs.git-sha }}
+        VPS_HOST: ${{ env.VPS_HOST }}
+        VPS_USER: ${{ env.VPS_USER }}
+        VPS_PORT: ${{ env.VPS_PORT }}
+      run: bash "${{ github.action_path }}/sync.sh"
