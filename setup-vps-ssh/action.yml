@@ -31,7 +31,7 @@ runs:
 
     - name: SSH agent
       # Replace with $/setup-vps-ssh/ssh-agent-action once 2.336.0 runner is released
-      uses: kubajastrz/actions/setup-vps-ssh/ssh-agent-action@v1
+      uses: kubajastrz/actions/setup-vps-ssh/ssh-agent-action@v2
       env:
         SSH_PRIVATE_KEY: ${{ env.SSH_PRIVATE_KEY }}
 
