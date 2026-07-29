@@ -9,6 +9,7 @@ Reusable GitHub Actions for KubaJastrz projects.
 | [`login-ghcr`](login-ghcr) | Log in to GitHub Container Registry |
 | [`setup-vps-ssh`](setup-vps-ssh) | Load VPS secrets from 1Password and configure SSH |
 | [`deploy-preflight`](deploy-preflight) | Turbo affected check + deploy infra path filter |
+| [`remote-deploy`](remote-deploy) | SSH to VPS and run vps-install-site + vps-stack-deploy |
 
 ## Usage
 
@@ -35,4 +36,7 @@ Reference by tag from any workflow in the org:
         - '.github/workflows/**'
         - 'apps/*/Dockerfile'
         - 'deploy/**'
+
+- uses: kubajastrz/actions/remote-deploy@v1
+  if: steps.check.outputs.should-deploy == 'true'
 ```
