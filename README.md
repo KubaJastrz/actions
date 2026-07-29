@@ -11,6 +11,7 @@ Reusable GitHub Actions for KubaJastrz projects.
 | [`deploy-preflight`](deploy-preflight) | Turbo affected check + deploy infra path filter |
 | [`sync-stack`](sync-stack) | Render stack.yml with GIT_SHA and rsync deploy files to the VPS |
 | [`remote-deploy-stack`](remote-deploy-stack) | SSH to VPS and run vps-install-site + vps-stack-deploy |
+| [`remote-deploy-static`](remote-deploy-static) | SSH to VPS and run vps-install-site + vps-static-deploy |
 
 ## Usage
 

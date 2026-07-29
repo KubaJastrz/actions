@@ -3,7 +3,7 @@ description: Render stack.yml with GIT_SHA and rsync deploy files to the VPS
 
 inputs:
   deploy-directory:
-    description: Local path to the deploy directory (must contain stack.yml, site.caddy, .env)
+    description: Local path to the deploy directory (must contain site.caddy)
     required: false
     default: deploy
   git-sha:

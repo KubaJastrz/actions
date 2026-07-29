@@ -8,15 +8,15 @@ set -euo pipefail
 : "${DEPLOY_DIR:?DEPLOY_DIR must be set}"
 
 cd "${DEPLOY_DIR}"
-test -f stack.yml
-command -v envsubst >/dev/null || sudo apt-get install -y gettext-base
-# Only GIT_SHA — app ${VARS} stay for op run on the VPS.
-envsubst '${GIT_SHA}' <stack.yml >stack.rendered.yml
-grep -F "${GIT_SHA}" stack.rendered.yml >/dev/null
-mv stack.rendered.yml stack.yml
+if [ -f stack.yml ]; then
+  command -v envsubst >/dev/null || sudo apt-get install -y gettext-base
+  # Only GIT_SHA — app ${VARS} stay for op run on the VPS.
+  envsubst '${GIT_SHA}' <stack.yml >stack.rendered.yml
+  grep -F "${GIT_SHA}" stack.rendered.yml >/dev/null
+  mv stack.rendered.yml stack.yml
+fi
 
 test -f site.caddy
-test -f .env
 rsync -az -e "ssh -p ${VPS_PORT}" \
   ./ \
   "${VPS_USER}@${VPS_HOST}:~/"
