@@ -1,0 +1,13 @@
+name: Remote deploy homelab
+description: SSH to VPS and run vps-homelab-deploy, which relays the deploy to the homelab
+
+runs:
+  using: composite
+  steps:
+    - name: Deploy
+      shell: bash
+      env:
+        VPS_HOST: ${{ env.VPS_HOST }}
+        VPS_USER: ${{ env.VPS_USER }}
+        VPS_PORT: ${{ env.VPS_PORT }}
+      run: bash "${{ github.action_path }}/deploy.sh"
