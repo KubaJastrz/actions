@@ -1,13 +1,13 @@
 name: Sync artifacts
-description: Render stack.yml with GIT_SHA and rsync deploy artifacts to the VPS
+description: Render stack.yml and compose.yml with GIT_SHA and rsync deploy artifacts to the VPS
 
 inputs:
   deploy-directory:
-    description: Local path to the deploy directory (must contain site.caddy)
+    description: Local path to the deploy directory (must contain site.caddy or compose.yml)
     required: false
     default: deploy
   git-sha:
-    description: Git commit SHA to substitute into stack.yml
+    description: Git commit SHA to substitute into stack.yml and compose.yml
     required: false
     default: ${{ github.sha }}
 

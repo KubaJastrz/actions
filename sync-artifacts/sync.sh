@@ -8,15 +8,19 @@ set -euo pipefail
 : "${DEPLOY_DIR:?DEPLOY_DIR must be set}"
 
 cd "${DEPLOY_DIR}"
-if [ -f stack.yml ]; then
+for file in stack.yml compose.yml; do
+  [ -f "${file}" ] || continue
   command -v envsubst >/dev/null || sudo apt-get install -y gettext-base
-  # Only GIT_SHA — app ${VARS} stay for op run on the VPS.
-  envsubst '${GIT_SHA}' <stack.yml >stack.rendered.yml
-  grep -F "${GIT_SHA}" stack.rendered.yml >/dev/null
-  mv stack.rendered.yml stack.yml
-fi
+  # Only GIT_SHA — app ${VARS} stay for op run on the deploy target.
+  envsubst '${GIT_SHA}' <"${file}" >"${file}.rendered"
+  grep -F "${GIT_SHA}" "${file}.rendered" >/dev/null
+  mv "${file}.rendered" "${file}"
+done
 
-test -f site.caddy
+[ -f site.caddy ] || [ -f compose.yml ] || {
+  echo "::error::${DEPLOY_DIR} must contain site.caddy or compose.yml" >&2
+  exit 1
+}
 rsync -az -e "ssh -p ${VPS_PORT}" \
   ./ \
   "${VPS_USER}@${VPS_HOST}:~/"
