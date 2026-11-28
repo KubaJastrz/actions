@@ -7,11 +7,13 @@ Reusable GitHub Actions for KubaJastrz projects.
 | Action | Description |
 |--------|-------------|
 | [`login-ghcr`](login-ghcr) | Log in to GitHub Container Registry |
+| [`build-image`](build-image) | Build a Docker image and push it to GHCR, tagged with the commit SHA |
 | [`setup-vps-ssh`](setup-vps-ssh) | Load VPS secrets from 1Password and configure SSH |
 | [`deploy-preflight`](deploy-preflight) | Turbo affected check + deploy infra path filter |
-| [`sync-artifacts`](sync-artifacts) | Render stack.yml with GIT_SHA and rsync deploy artifacts to the VPS |
+| [`sync-artifacts`](sync-artifacts) | Render stack.yml and compose.yml with GIT_SHA and rsync deploy artifacts to the VPS |
 | [`remote-deploy-stack`](remote-deploy-stack) | SSH to VPS and run vps-install-site + vps-stack-deploy |
 | [`remote-deploy-static`](remote-deploy-static) | SSH to VPS and run vps-install-site + vps-static-deploy |
+| [`remote-deploy-homelab`](remote-deploy-homelab) | SSH to VPS and run vps-homelab-deploy |
 
 ## Usage
 
@@ -47,3 +49,63 @@ Reference by tag from any workflow in the org:
 - uses: kubajastrz/actions/remote-deploy-stack@v2
   if: steps.check.outputs.should-deploy == 'true'
 ```
+
+### Homelab app
+
+A homelab app runs as a Docker Compose project on the homelab, deployed through the VPS relay. For the app repo contract, see [homelab-apps.md](https://github.com/KubaJastrz/home/blob/main/docs/homelab-apps.md).
+
+`deploy/compose.yml` must use `${GIT_SHA}` in its image tag:
+
+```yaml
+services:
+  web:
+    image: ghcr.io/kubajastrz/<repo>:${GIT_SHA}
+```
+
+`.github/workflows/deploy.yml`:
+
+```yaml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: kubajastrz/actions/build-image@v2
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: kubajastrz/actions/setup-vps-ssh@v2
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        with:
+          op-vps-host: op://vault/item/host
+          op-vps-user: op://vault/item/user
+          op-vps-port: op://vault/item/port
+          op-ssh-private-key: op://vault/item/private key?ssh-format=openssh
+
+      - uses: kubajastrz/actions/sync-artifacts@v2
+
+      - uses: kubajastrz/actions/remote-deploy-homelab@v2
+```
+
+`build-image` builds `linux/arm64` by default (inputs: `platforms`, `context`, `file`). `file` is a path from the repo root, not from `context`. On an `ubuntu-latest` runner it emulates arm64 with QEMU. A native arm64 runner (`runs-on: ubuntu-24.04-arm`) is faster, if the repo's plan has one.
