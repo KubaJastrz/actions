@@ -13,7 +13,7 @@ Reusable GitHub Actions for KubaJastrz projects.
 | [`sync-artifacts`](sync-artifacts) | Render stack.yml and compose.yml with GIT_SHA and rsync deploy artifacts to the VPS |
 | [`remote-deploy-stack`](remote-deploy-stack) | SSH to VPS and run vps-install-site + vps-stack-deploy |
 | [`remote-deploy-static`](remote-deploy-static) | SSH to VPS and run vps-install-site + vps-static-deploy |
-| [`remote-deploy-homelab`](remote-deploy-homelab) | SSH to VPS and run vps-homelab-deploy |
+| [`remote-deploy-homelab`](remote-deploy-homelab) | SSH to VPS and run vps-homelab-deploy, then vps-install-site when the app ships a site.caddy |
 
 ## Usage
 
@@ -109,3 +109,21 @@ jobs:
 ```
 
 `build-image` builds `linux/arm64` by default (inputs: `platforms`, `context`, `file`). `file` is a path from the repo root, not from `context`. On an `ubuntu-latest` runner it emulates arm64 with QEMU. A native arm64 runner (`runs-on: ubuntu-24.04-arm`) is faster, if the repo's plan has one.
+
+#### Exposed homelab app
+
+An exposed homelab app is a homelab app that the VPS edge also serves on a public hostname, proxying to the homelab over WireGuard. See [ADR 0002](https://github.com/KubaJastrz/home/blob/main/docs/adr/0002-exposed-homelab-apps.md).
+
+Add `deploy/site.caddy` next to `deploy/compose.yml`. The workflow stays the same: `sync-artifacts` syncs both files, and `remote-deploy-homelab` runs `vps-install-site` in the same SSH session, only after `vps-homelab-deploy` succeeds. A failed homelab deploy fails the run and leaves the site unchanged.
+
+When the deploy directory is not `deploy`, pass it to both actions:
+
+```yaml
+- uses: kubajastrz/actions/sync-artifacts@v2
+  with:
+    deploy-directory: infra/deploy
+
+- uses: kubajastrz/actions/remote-deploy-homelab@v2
+  with:
+    deploy-directory: infra/deploy
+```

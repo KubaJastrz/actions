@@ -1,5 +1,11 @@
 name: Remote deploy homelab
-description: SSH to VPS and run vps-homelab-deploy, which relays the deploy to the homelab
+description: SSH to VPS and run vps-homelab-deploy, which relays the deploy to the homelab, then vps-install-site when the app ships a site.caddy
+
+inputs:
+  deploy-directory:
+    description: Local path to the deploy directory. When it contains site.caddy, the site is installed on the VPS edge after the homelab deploy succeeds.
+    required: false
+    default: deploy
 
 runs:
   using: composite
@@ -7,6 +13,7 @@ runs:
     - name: Deploy
       shell: bash
       env:
+        DEPLOY_DIR: ${{ inputs.deploy-directory }}
         VPS_HOST: ${{ env.VPS_HOST }}
         VPS_USER: ${{ env.VPS_USER }}
         VPS_PORT: ${{ env.VPS_PORT }}
