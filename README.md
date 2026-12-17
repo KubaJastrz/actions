@@ -108,7 +108,7 @@ jobs:
       - uses: kubajastrz/actions/remote-deploy-homelab@v2
 ```
 
-`build-image` builds `linux/arm64` by default (inputs: `platforms`, `context`, `file`). `file` is a path from the repo root, not from `context`. On an `ubuntu-latest` runner it emulates arm64 with QEMU. A native arm64 runner (`runs-on: ubuntu-24.04-arm`) is faster, if the repo's plan has one.
+`build-image` builds `linux/arm64` by default (inputs: `platforms`, `context`, `file`). `file` is a path from the repo root, not from `context`. On an `ubuntu-latest` runner it emulates arm64 with QEMU. A native arm64 runner (`runs-on: ubuntu-24.04-arm`) skips QEMU and is much faster. The build cache lives in GHCR as the image's `buildcache` tag.
 
 #### Exposed homelab app
 
