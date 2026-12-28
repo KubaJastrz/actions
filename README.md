@@ -14,6 +14,7 @@ Reusable GitHub Actions for KubaJastrz projects.
 | [`remote-deploy-stack`](remote-deploy-stack) | SSH to VPS and run vps-install-site + vps-stack-deploy |
 | [`remote-deploy-static`](remote-deploy-static) | SSH to VPS and run vps-install-site + vps-static-deploy |
 | [`remote-deploy-homelab`](remote-deploy-homelab) | SSH to VPS and run vps-homelab-deploy, then vps-install-site when the app ships a site.caddy |
+| [`gitleaks`](gitleaks) | Scan the commits of a push or a pull request for secrets |
 
 ## Usage
 
@@ -81,6 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pull-requests: read
       packages: write
     steps:
       - uses: actions/checkout@v7
@@ -127,3 +129,29 @@ When the deploy directory is not `deploy`, pass it to both actions:
   with:
     deploy-directory: infra/deploy
 ```
+
+### Secret scan
+
+`gitleaks` checks out the repo with its full history and runs [Gitleaks](https://github.com/gitleaks/gitleaks) on the new commits. A finding fails the job and is listed in the job summary. The rules are the Gitleaks defaults plus [`gitleaks/gitleaks.toml`](gitleaks/gitleaks.toml), which skips lines with an `op://` reference. The job needs `pull-requests: read` to list the commits of a pull request.
+
+`.github/workflows/secret-scan.yml`:
+
+```yaml
+name: Secret scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: kubajastrz/actions/gitleaks@v2
+```
+
+A false positive in one repo goes in that repo's `.gitleaksignore`, one fingerprint (`<commit>:<file>:<rule>:<line>`) per line. Gitleaks prints the fingerprint with each finding.

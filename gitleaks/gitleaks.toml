@@ -1,0 +1,10 @@
+# The default Gitleaks rules, plus the exceptions that hold in every repo.
+# A false positive in one repo goes in that repo's .gitleaksignore.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "1Password secret references, such as op://vault/item/field, are not secrets"
+regexTarget = "line"
+regexes = ['''op://''']
