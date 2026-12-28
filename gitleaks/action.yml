@@ -1,0 +1,21 @@
+name: Gitleaks
+description: Check out the repo with its history and scan the new commits for secrets
+
+runs:
+  using: composite
+  steps:
+    # Gitleaks reads the commits of the push or the pull request, so it needs the history.
+    - name: Check out
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+
+    - name: Scan
+      uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        # The [[allowlists]] syntax in gitleaks.toml needs 8.25 or later.
+        GITLEAKS_VERSION: "8.30.1"
+        GITLEAKS_CONFIG: ${{ github.action_path }}/gitleaks.toml
+        # A comment needs pull-requests: write. The job summary lists the findings.
+        GITLEAKS_ENABLE_COMMENTS: "false"
